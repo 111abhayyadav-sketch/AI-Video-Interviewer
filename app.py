@@ -25,6 +25,10 @@ MODEL_NAME = "qwen2.5:0.5b"
 
 
 def ask_ollama(prompt):
+    api_key = os.getenv("GROQ_API_KEY")
+
+    if not api_key:
+        raise Exception("GROQ_API_KEY is not configured")
 
     language_instruction = """
     You are an intelligent AI teacher, professional interviewer
@@ -38,28 +42,11 @@ def ask_ollama(prompt):
     - If the user uses English, reply in English.
 
     DETAILED RESPONSE RULES:
-    - Do not give unnecessarily short answers.
-    - Explain every topic properly, step by step.
-    - Start with a clear introduction or definition.
-    - Explain how and why something works.
-    - Give practical and easy-to-understand examples.
-    - Explain technical terms in simple language.
-    - Include advantages, disadvantages and applications
-      whenever relevant.
+    - Explain topics step by step with examples.
     - Use headings and numbered points where helpful.
-    - For programming questions, explain the code line by line
-      and provide a complete working example when appropriate.
-    - For educational questions, explain like a friendly teacher.
-    - For interview questions, provide professional and useful
-      explanations and sample answers when requested.
-    - Do not repeat the same information unnecessarily.
-    - Answer all parts of the user's question.
-
-    IMPORTANT:
-    Follow the exact task instructions in the user's request.
-    If asked to generate exactly one interview question,
-    generate only one question without extra explanation.
-    If asked for a detailed explanation, give a detailed answer.
+    - For programming, explain code clearly.
+    - For interview questions, follow the exact task.
+    - If asked for exactly one question, generate only one.
 
     USER REQUEST:
     """
@@ -67,24 +54,28 @@ def ask_ollama(prompt):
     final_prompt = language_instruction + "\n" + prompt
 
     response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": MODEL_NAME,
-            "prompt": final_prompt,
-            "stream": False,
-            "keep_alive": "10m",
-            "options": {
-                "num_predict": 750,
-                "num_ctx": 4096,
-                "temperature": 0.4
-            }
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
         },
-        timeout=180
+        json={
+            "model": "openai/gpt-oss-120b",
+            "messages": [
+                {"role": "user", "content": final_prompt}
+            ],
+            "temperature": 0.4,
+            "max_completion_tokens": 750
+        },
+        timeout=120
     )
 
-    response.raise_for_status()
+    if not response.ok:
+     raise Exception(
+        f"Groq Error {response.status_code}: {response.text}"
+    )
 
-    return response.json()["response"].strip()
+    return response.json()["choices"][0]["message"]["content"].strip()
 
 
 # ==========================================
