@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Video Interviewer | Vikash Sharma</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+
+<!-- HEADER -->
+
+<header class="main-header">
+
+    <div class="brand-logo">
+        <div class="vs-logo">VS</div>
+
+        <div class="brand-info">
+            <h2>AI Video Interviewer</h2>
+            <p>Developed by Vikash Sharma</p>
+        </div>
+    </div>
+
+    <nav class="main-navigation">
+        <a href="/">Home</a>
+        <a href="#about-me" class="about-nav-btn">About Me</a>
+    </nav>
+
+</header>
+<main>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>AI Video Interviewer</h1>
+        <p>Practice your interview with Artificial Intelligence.</p>
+    </section>
+
+    <!-- CAMERA AND RECORDING SECTION -->
+    <section class="interview-section">
+
+        <h2>Candidate Camera</h2>
+        <p>Prepare yourself for your interview.</p>
+
+        <div class="camera-box">
+            <video id="video" autoplay playsinline muted></video>
+        </div>
+
+        <div class="camera-buttons">
+            <button type="button" onclick="startCamera()">
+                Start Camera
+            </button>
+
+            <button type="button" onclick="stopCamera()">
+                Stop Camera
+            </button>
+        </div>
+
+        <p id="cameraStatus">Camera is not started.</p>
+
+        <div class="recording-buttons">
+            <button type="button" onclick="startRecording()">
+                Start Recording
+            </button>
+
+            <button type="button" onclick="stopRecording()">
+                Stop Recording
+            </button>
+        </div>
+
+        <p id="recordingStatus">Recording is not started.</p>
+
+        <a id="downloadLink" style="display:none;">
+            Download Recorded Video
+        </a>
+
+        <div class="recorded-preview">
+            <h2>Recorded Video Preview</h2>
+            <video id="recordedVideo" controls width="500"></video>
+        </div>
+
+    </section>
+
+    <!-- NORMAL INTERVIEW PRACTICE -->
+    <section class="interview-section">
+
+        <h2>Interview Practice</h2>
+        <p>Improve your confidence with interview questions.</p>
+
+        <div class="question-box">
+            <h3 id="questionNumber">Question 1</h3>
+
+            <p id="questionText">
+                Tell me about yourself.
+            </p>
+        </div>
+
+        <button type="button" onclick="nextQuestion()">
+            Next Practice Question
+        </button>
+
+    </section>
+
+    <!-- HR RECRUITER INTERVIEW MODE -->
+    <section class="hr-interview">
+
+        <h2>🏢 HR / Recruiter Interview Mode</h2>
+
+        <p>Set up an interview for your job candidate.</p>
+
+        <label for="candidateName">Candidate Full Name</label>
+
+        <input
+            type="text"
+            id="candidateName"
+            placeholder="Enter candidate name"
+        >
+
+        <label for="hrRole">Job Position</label>
+
+        <input
+            type="text"
+            id="hrRole"
+            list="jobRoles"
+            placeholder="e.g. Python Developer"
+        >
+
+        <label for="candidateExperience">Candidate Experience</label>
+
+        <select id="candidateExperience">
+            <option value="Fresher">Fresher</option>
+            <option value="0-2 Years">0-2 Years</option>
+            <option value="2-5 Years">2-5 Years</option>
+            <option value="5-10 Years">5-10 Years</option>
+            <option value="10+ Years">10+ Years</option>
+        </select>
+
+        <label for="jobDescription">
+            Job Description / Required Skills
+        </label>
+
+        <textarea
+            id="jobDescription"
+            placeholder="Enter required skills, responsibilities and qualifications..."
+        ></textarea>
+
+        <button type="button" onclick="startHRInterview()">
+            Start HR Interview
+        </button>
+
+        <p id="hrStatus">Enter candidate details to begin.</p>
+
+        <!-- HR INTERVIEW PROGRESS -->
+        <div class="interview-progress">
+
+            <h3>Interview Progress</h3>
+
+            <p id="questionCounter">Questions Asked: 0</p>
+
+            <p id="answerCounter">Answers Submitted: 0</p>
+
+            <progress id="interviewProgress" value="0" max="100">
+            </progress>
+
+            <p id="progressText">0% Completed</p>
+
+        </div>
+
+    </section>
+
+    <!-- SMART AI INTERVIEWER -->
+    <section class="ai-interviewer">
+
+        <h2>Smart AI Interviewer</h2>
+
+        <p>Get personalized interview questions powered by AI.</p>
+
+        <label for="role">Search or Enter Your Job Role</label>
+
+        <input
+            type="text"
+            id="role"
+            list="jobRoles"
+            placeholder="e.g. Python Developer, AI Engineer..."
+            autocomplete="off"
+        >
+
+        <!-- JOB ROLE OPTIONS -->
+        <datalist id="jobRoles">
+            <option value="Python Developer">
+            <option value="Java Developer">
+            <option value="Web Developer">
+            <option value="Frontend Developer">
+            <option value="Backend Developer">
+            <option value="Full Stack Developer">
+            <option value="React Developer">
+            <option value="Software Engineer">
+            <option value="AI Engineer">
+            <option value="Machine Learning Engineer">
+            <option value="Data Analyst">
+            <option value="Data Scientist">
+            <option value="Cybersecurity Analyst">
+            <option value="Cloud Engineer">
+            <option value="DevOps Engineer">
+            <option value="Database Administrator">
+            <option value="PHP Developer">
+            <option value="Android Developer">
+            <option value="UI UX Designer">
+            <option value="Graphic Designer">
+            <option value="Accountant">
+            <option value="HR Manager">
+            <option value="Business Development Manager">
+            <option value="Digital Marketing Manager">
+            <option value="Sales Executive">
+            <option value="Project Manager">
+            <option value="Teacher">
+            <option value="Mechanical Engineer">
+            <option value="Civil Engineer">
+            <option value="Electrical Engineer">
+        </datalist>
+
+        <button type="button" onclick="generateQuestion()">
+            Generate Interview Question
+        </button>
+
+        <!-- AI QUESTION -->
+        <div class="ai-question-card">
+
+            <h3>AI Interview Question</h3>
+
+            <p id="generatedQuestion">
+                Your question will appear here...
+            </p>
+
+        </div>
+
+        <button type="button" onclick="generateHRQuestion()">
+            Next HR Interview Question
+        </button>
+
+        <!-- CANDIDATE ANSWER -->
+        <h3>Your Answer</h3>
+
+        <textarea
+            id="interviewAnswer"
+            placeholder="Write your answer here..."
+        ></textarea>
+
+        <button type="button" onclick="evaluateAnswer()">
+            Evaluate My Answer
+        </button>
+
+        <!-- AI EVALUATION -->
+        <div id="evaluationResult">
+            Your AI evaluation will appear here...
+        </div>
+
+        <!-- SAVE HR RECORDS -->
+        <button type="button" onclick="saveHRInterview()">
+            💾 Save Interview Records
+        </button>
+
+        <button type="button" onclick="downloadHRPDF()">
+            📄 Download HR Interview PDF
+        </button>
+
+    </section>
+
+    <!-- AI CHATBOT -->
+    <section class="ai-chat">
+
+        <h2>Ask AI Anything</h2>
+
+        <p>Ask any question and get an AI-powered answer.</p>
+
+        <textarea
+            id="aiQuestion"
+            placeholder="Type your question here..."
+        ></textarea>
+
+        <button type="button" onclick="askAI()">
+            Ask AI
+        </button>
+
+        <div id="aiAnswer">
+            AI answer will appear here...
+        </div>
+
+    </section>
+
+    <!-- INTERVIEW RESULT DASHBOARD -->
+    <section class="result-dashboard">
+
+        <h2>📊 Interview Result Dashboard</h2>
+
+        <div class="result-card">
+            <h3>Total Questions</h3>
+            <p id="totalQuestions">8</p>
+        </div>
+
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <h3>Total Interviews</h3>
+                <h2 id="totalInterviews">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Total Candidates</h3>
+                <h2 id="totalCandidates">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Total Questions</h3>
+                <h2 id="dashboardTotalQuestions">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Candidate Status Analytics</h3>
+                <canvas id="candidatePieChart"></canvas>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Average Score</h3>
+                <h2 id="averageScore">0/10</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Selected Candidates</h3>
+                <h2 id="selectedCount">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Rejected Candidates</h3>
+                <h2 id="rejectedCount">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Pending Candidates</h3>
+                <h2 id="pendingCount">0</h2>
+            </div>
+
+        </div>
+
+        <h3>Recent Interview History</h3>
+
+        <div class="candidate-search">
+            <input
+                type="text"
+                id="candidateSearch"
+                placeholder="🔍 Search candidate by name..."
+                oninput="searchCandidate()"
+            >
+        </div>
+
+        <div id="interviewHistory">
+            No interview history available.
+        </div>
+
+        <button type="button" onclick="loadProfessionalDashboard()">
+            Refresh Dashboard
+        </button>
+
+        <button
+            type="button"
+            onclick="downloadExcelReport()"
+            class="excel-download-btn"
+        >
+            📊 Download Excel Report
+        </button>
+
+        <div class="result-card">
+            <h3>Questions Attempted</h3>
+            <p id="attemptedQuestions">0</p>
+        </div>
+
+        <div class="result-card">
+            <h3>Interview Status</h3>
+            <p id="interviewResultStatus">Not Completed</p>
+        </div>
+
+        <button type="button" onclick="showInterviewResult()">
+            View My Result
+        </button>
+
+        <button type="button" onclick="downloadInterviewReport()">
+            📥 Download Interview Report
+        </button>
+
+    </section>
+
+    <!-- ABOUT ME SECTION -->
+    <section id="about-me" class="about-me-section">
+
+        <div class="about-container">
+
+            <div class="about-heading">
+                <span>GET TO KNOW ME</span>
+                <h1>About <span>Me</span></h1>
+                <p>Developer | AI Enthusiast | Web Developer</p>
+            </div>
+
+            <div class="about-content">
+
+                <!-- DEVELOPER PROFILE -->
+                <div class="about-profile">
+
+                    <div class="about-avatar">VS</div>
+
+                    <h2>VIKASH SHARMA</h2>
+
+                    <p>AI & Web Development Enthusiast</p>
+
+                    <div class="about-social">
+                        <span>Passionate Learner</span>
+                        <span>Project Developer</span>
+                    </div>
+
+                </div>
+
+                <!-- DEVELOPER INFORMATION -->
+                <div class="about-description">
+
+                    <h2>Hello! 👋</h2>
+
+                    <p>
+                        My name is Vikash Sharma. I am passionate about
+                        technology, programming, artificial intelligence
+                        and web development.
+                    </p>
+
+                    <p>
+                        I enjoy learning new technologies and developing
+                        practical projects that solve real-world problems.
+                        My goal is to improve my programming skills and
+                        become a skilled software developer.
+                    </p>
+
+                    <h3>About My Project</h3>
+
+                    <p>
+                        AI Video Interviewer is a project developed by me.
+                        It is an AI-powered platform designed to help
+                        candidates practice interviews and help recruiters
+                        evaluate candidate answers.
+                    </p>
+
+                    <p>
+                        The application can generate interview questions,
+                        evaluate answers using AI, record video and audio,
+                        manage candidate status and generate PDF and
+                        Excel reports.
+                    </p>
+
+                    <h3>My Technologies</h3>
+
+                    <div class="about-skills">
+                        <span>Python</span>
+                        <span>Flask</span>
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>JavaScript</span>
+                        <span>Ollama AI</span>
+                        <span>Qwen Model</span>
+                        <span>Chart.js</span>
+                        <span>Excel</span>
+                    </div>
+
+                    <h3>My Career Goal 🎯</h3>
+
+                    <p>
+                        My goal is to become a professional software
+                        developer, build innovative applications and
+                        continuously grow my knowledge in AI and
+                        modern software technologies.
+                    </p>
+
+                    <p class="about-thanks">
+                        Thank you for visiting my project!
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- PROJECT JAVASCRIPT -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
