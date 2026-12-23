@@ -393,43 +393,45 @@ def dashboard_data():
         if os.path.exists(file_name):
             with open(file_name, "r", encoding="utf-8") as file:
                 interviews = json.load(file)
-
-            if not isinstance(interviews, list):
-                interviews = []
         else:
             interviews = []
 
-        total_interviews = len(interviews)
+        if not isinstance(interviews, list):
+            interviews = []
 
+        total_interviews = len(interviews)
         candidates = set()
         total_questions = 0
         total_score = 0
         score_count = 0
+
         status_counts = {
-        "Selected": 0,
-        "Rejected": 0,
-        "Pending": 0
-         }
+            "Selected": 0,
+            "Rejected": 0,
+            "Pending": 0
+        }
+
         history = []
+
+        import re
 
         for interview_index, interview in enumerate(interviews):
             name = interview.get("candidateName", "Unknown")
             role = interview.get("role", "Not specified")
             status = interview.get("status", "Pending")
 
-        if status in status_counts:
-         status_counts[status] += 1
-         candidates.add(name)
+            candidates.add(name)
 
-         records = interview.get("records", [])
+            if status in status_counts:
+                status_counts[status] += 1
 
-        for record in records:
+            records = interview.get("records", [])
+
+            for record in records:
                 total_questions += 1
 
                 evaluation = str(record.get("evaluation", ""))
 
-                # Extract score such as 8/10 or 8 out of 10
-                import re
                 match = re.search(
                     r'(\d+(?:\.\d+)?)\s*(?:/|out of)\s*10',
                     evaluation,
@@ -442,12 +444,12 @@ def dashboard_data():
                         total_score += score
                         score_count += 1
 
-                history.append({
-               "index": interview_index,
-               "candidateName": name,
-               "role": role,
-               "status": interview.get("status", "Pending"),
-               "questionCount": len(records)
+            history.append({
+                "index": interview_index,
+                "candidateName": name,
+                "role": role,
+                "status": status,
+                "questionCount": len(records)
             })
 
         average_score = (
@@ -468,6 +470,12 @@ def dashboard_data():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+       
+        
+
+           
 # ==========================================
 # UPDATE CANDIDATE STATUS
 # ==========================================
