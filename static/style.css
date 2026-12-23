@@ -1,1067 +1,1237 @@
-// ==========================================
-// AI VIDEO INTERVIEWER - COMPLETE SCRIPT
-// ==========================================
-// Camera and Recording Variables
-let candidatePieChart = null;
-let cameraStream = null;
-let mediaRecorder = null;
-let recordedChunks = [];
-let latestEvaluation = "";
-// HR Interview Variables
-let hrInterviewDetails = {};
-let hrQuestionHistory = [];
-let hrQuestionCount = 0;
-let hrAnswerCount = 0;
-let hrInterviewRecords = [];
-// ==========================================
-// CAMERA AND MICROPHONE
-// ==========================================
-async function startCamera() {
-    const status = document.getElementById("cameraStatus");
+/* =========================================
+   AI VIDEO INTERVIEWER
+   PREMIUM PROFESSIONAL DESIGN
+   Developed by Vikash Sharma
+========================================= */
 
-    try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-    video: {
-        facingMode: "user"
-    },
-    audio: true
-    });
-        const video = document.getElementById("video");
+/* GLOBAL RESET */
 
-        video.srcObject = cameraStream;
-        video.muted = true;
-        video.playsInline = true;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        await video.play();
+:root {
+    --bg: #080f1e;
+    --surface: #111c30;
+    --surface-light: #17263e;
+    --border: #293b59;
+    --primary: #5685ff;
+    --purple: #9466ff;
+    --text: #f8fafc;
+    --muted: #9aabc4;
+    --success: #20c997;
+}
 
-        status.innerText = "Camera and Microphone are running!";
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 110px;
+}
 
-    } catch (error) {
-        status.innerText = "Camera/Microphone error: " + error.message;
-        console.error(error);
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(ellipse at 50% 0%, #172b50 0%, transparent 45%),
+        var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+}
+
+/* =========================================
+   HEADER AND NAVIGATION
+========================================= */
+
+.main-header {
+    width: 100%;
+    min-height: 90px;
+    padding: 12px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    background: rgba(12, 22, 40, 0.97);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(15px);
+}
+
+.main-header .header-title {
+    display: none;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 5px 0;
+}
+
+.vs-logo {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb, #9333ea);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    box-shadow: 0 5px 20px rgba(96, 165, 250, 0.35);
+    border: 2px solid #60a5fa;
+}
+
+.brand-info h2 {
+    color: white;
+    font-size: 20px;
+    margin: 0;
+}
+
+.brand-info p {
+    color: #60a5fa;
+    font-size: 12px;
+    margin: 3px 0 0;
+}
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.main-navigation a {
+    display: inline-block;
+    padding: 11px 18px;
+    color: white !important;
+    background: transparent;
+    text-decoration: none !important;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 9px;
+    white-space: nowrap;
+    transition: 0.25s ease;
+}
+
+.main-navigation a:hover {
+    background: #263d65;
+    color: #93c5fd !important;
+}
+
+.main-navigation .about-nav-btn {
+    background: #2563eb;
+    color: white !important;
+}
+
+.main-navigation .about-nav-btn:hover {
+    background: #1d4ed8;
+    color: white !important;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero {
+    text-align: center;
+    padding: 100px 20px 65px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 850;
+    letter-spacing: -2px;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: 22px auto 0;
+    color: var(--muted);
+    font-size: 18px;
+}
+
+/* =========================================
+   COMMON SECTION DESIGN
+========================================= */
+
+.interview-section,
+.ai-interviewer,
+.ai-chat {
+    width: min(1100px, 92%);
+    margin: 45px auto;
+    padding: 42px;
+    background: linear-gradient(145deg, #14233b, #0f1a2d);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.22);
+    text-align: center;
+}
+
+.interview-section h2,
+.ai-interviewer h2,
+.ai-chat h2 {
+    font-size: 29px;
+    color: #93baff;
+    margin-bottom: 10px;
+}
+
+.interview-section > p,
+.ai-interviewer > p,
+.ai-chat > p {
+    color: var(--muted);
+    margin-bottom: 28px;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+button {
+    border: 0;
+    border-radius: 11px;
+    padding: 14px 24px;
+    background: linear-gradient(120deg, #3978f6, #7957e9);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+    box-shadow: 0 7px 22px rgba(65, 105, 225, 0.22);
+}
+
+button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.12);
+    box-shadow: 0 10px 28px rgba(88, 117, 255, 0.32);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* =========================================
+   CAMERA SECTION
+========================================= */
+
+.camera-box {
+    width: min(760px, 100%);
+    height: 410px;
+    margin: 28px auto;
+    background: #020617;
+    border: 2px solid #38578b;
+    border-radius: 19px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px #0007;
+}
+
+.camera-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.camera-buttons,
+.recording-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+#cameraStatus,
+#recordingStatus,
+#questionStatus {
+    color: #9fc3ff;
+    margin: 15px 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================
+   RECORDING PREVIEW
+========================================= */
+
+.recorded-preview {
+    margin-top: 45px;
+}
+
+.recorded-preview h2 {
+    margin-bottom: 20px;
+}
+
+#recordedVideo {
+    display: block;
+    width: min(650px, 100%);
+    margin: 20px auto;
+    background: #020617;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+}
+
+#downloadLink {
+    display: block;
+    width: fit-content;
+    margin: 20px auto;
+    padding: 12px 22px;
+    background: linear-gradient(120deg, #059669, #10b981);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+/* =========================================
+   NORMAL INTERVIEW QUESTIONS
+========================================= */
+
+.question-box {
+    max-width: 750px;
+    margin: 30px auto 0;
+    padding: 32px;
+    background: #0b1629;
+    border: 1px solid #304565;
+    border-radius: 18px;
+    text-align: left;
+}
+
+.question-box h3 {
+    color: #8db7ff;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.question-box p {
+    color: #e2e8f0;
+    margin-bottom: 20px;
+}
+
+/* =========================================
+   INPUTS AND TEXTAREAS
+========================================= */
+
+textarea,
+select,
+input {
+    font-family: inherit;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 135px;
+    padding: 17px;
+    color: white;
+    background: #081326;
+    border: 1px solid #354968;
+    border-radius: 12px;
+    outline: none;
+    resize: vertical;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 16px 0 22px;
+    transition: 0.25s;
+}
+
+textarea::placeholder,
+input::placeholder {
+    color: #7587a2;
+}
+
+textarea:focus,
+select:focus,
+input:focus {
+    border-color: #6695ff;
+    box-shadow: 0 0 0 3px #5685ff25;
+}
+
+/* =========================================
+   HR / RECRUITER INTERVIEW MODE
+========================================= */
+
+.hr-interview {
+    width: min(1100px, 92%);
+    margin: 45px auto;
+    padding: 42px;
+    background: linear-gradient(145deg, #172943, #101a30);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.22);
+    text-align: center;
+}
+
+.hr-interview h2 {
+    color: #93baff;
+    font-size: 29px;
+    margin-bottom: 10px;
+}
+
+.hr-interview > p {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.hr-interview label {
+    display: block;
+    text-align: left;
+    color: #cbd5e1;
+    font-weight: 700;
+    margin: 20px 0 8px;
+}
+
+.hr-interview input,
+.hr-interview select {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    background: #091529;
+    color: white;
+    border: 1px solid #405575;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+}
+
+.hr-interview select option {
+    background: #172338;
+    color: white;
+}
+
+.hr-interview textarea {
+    text-align: left;
+}
+
+#hrStatus {
+    color: #93c5fd;
+    margin: 20px 0;
+    font-weight: 600;
+}
+
+.interview-progress {
+    margin-top: 30px;
+    padding: 25px;
+    background: #0b1629;
+    border: 1px solid #354c70;
+    border-radius: 15px;
+}
+
+.interview-progress h3 {
+    color: #93baff;
+    margin-bottom: 15px;
+}
+
+.interview-progress p {
+    color: #cbd5e1;
+    margin: 8px 0;
+}
+
+#interviewProgress {
+    width: 100%;
+    height: 15px;
+    margin: 15px 0;
+    accent-color: #5685ff;
+}
+
+/* =========================================
+   SMART AI INTERVIEWER
+========================================= */
+
+.ai-interviewer {
+    padding: 48px;
+    background:
+        radial-gradient(ellipse at top right, #47358a40, transparent 45%),
+        linear-gradient(145deg, #172943, #101a30);
+}
+
+.ai-interviewer h2 {
+    font-size: 33px;
+}
+
+.ai-interviewer label {
+    display: block;
+    color: #cbd5e1;
+    font-weight: 700;
+    margin: 25px 0 10px;
+}
+
+.ai-interviewer select {
+    min-width: 260px;
+    max-width: 100%;
+    padding: 13px 16px;
+    background: #091529;
+    color: white;
+    border: 1px solid #405575;
+    border-radius: 10px;
+    font-size: 15px;
+    margin: 0 0 20px;
+}
+
+.ai-interviewer input#role {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    padding: 16px 18px;
+    margin: 12px auto 22px;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    background: #0f172a;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+.ai-interviewer input#role:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+}
+
+.ai-interviewer input#role::placeholder {
+    color: #94a3b8;
+}
+
+.ai-question-card {
+    margin: 32px 0;
+    padding: 25px;
+    background: #0a1529;
+    border: 1px solid #354c70;
+    border-radius: 15px;
+    text-align: left;
+}
+
+.ai-question-card h3 {
+    color: #8db7ff;
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+#generatedQuestion {
+    color: #e2e8f0;
+    min-height: 55px;
+    overflow-wrap: anywhere;
+}
+
+.ai-interviewer > h3 {
+    text-align: left;
+    color: #dbeafe;
+    margin-top: 25px;
+}
+
+/* =========================================
+   AI EVALUATION RESULT
+========================================= */
+
+#evaluationResult {
+    min-height: 85px;
+    margin-top: 28px;
+    padding: 25px;
+    background: #091529;
+    border: 1px solid #354c70;
+    border-radius: 15px;
+    text-align: left;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #dbeafe;
+}
+
+/* =========================================
+   AI CHATBOT
+========================================= */
+
+.ai-chat {
+    margin-bottom: 80px;
+}
+
+.ai-chat textarea {
+    margin-top: 25px;
+}
+
+#aiAnswer {
+    margin-top: 25px;
+    padding: 23px;
+    min-height: 70px;
+    background: #091529;
+    border: 1px solid #354c70;
+    border-radius: 14px;
+    text-align: left;
+    color: #dbeafe;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   INTERVIEW RESULT DASHBOARD
+========================================= */
+
+.result-dashboard {
+    width: min(1100px, 92%);
+    margin: 60px auto;
+    padding: 40px;
+    background: linear-gradient(135deg, #172554, #1e293b);
+    border: 1px solid #334155;
+    border-radius: 22px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.result-dashboard h2 {
+    font-size: 28px;
+    margin-bottom: 30px;
+}
+
+.result-card {
+    display: inline-block;
+    width: 220px;
+    margin: 10px;
+    padding: 25px 15px;
+    background: #263449;
+    border: 1px solid #475569;
+    border-radius: 15px;
+    vertical-align: top;
+}
+
+.result-card h3 {
+    font-size: 16px;
+    color: #cbd5e1;
+}
+
+.result-card p {
+    font-size: 25px;
+    font-weight: bold;
+    color: #60a5fa;
+    margin-top: 15px;
+}
+
+/* DASHBOARD CARDS */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.dashboard-card {
+    background: #172338;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 25px;
+    text-align: center;
+    transition: 0.3s ease;
+    min-width: 0;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    border-color: #60a5fa;
+}
+
+.dashboard-card h3 {
+    color: #cbd5e1;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.dashboard-card h2 {
+    color: #60a5fa;
+    font-size: 32px;
+    margin: 0;
+}
+
+/* DASHBOARD CHART */
+
+#candidatePieChart {
+    width: 100% !important;
+    max-width: 350px;
+    max-height: 350px;
+    margin: 20px auto;
+    display: block;
+}
+
+.dashboard-card canvas {
+    padding: 10px;
+}
+
+/* INTERVIEW HISTORY */
+
+#interviewHistory {
+    background: #172338;
+    border-radius: 12px;
+    padding: 18px;
+    color: #e2e8f0;
+    margin: 15px 0;
+    text-align: left;
+}
+
+.history-item {
+    padding: 14px;
+    margin-bottom: 10px;
+    background: #243247;
+    border-radius: 8px;
+    border-left: 4px solid #60a5fa;
+    overflow-wrap: anywhere;
+}
+
+.history-item select {
+    margin: 10px 0;
+    padding: 9px 14px;
+    border-radius: 7px;
+    border: 1px solid #60a5fa;
+    background: #172338;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.history-item label {
+    color: #cbd5e1;
+    margin-right: 8px;
+}
+
+/* SEARCH CANDIDATE */
+
+.candidate-search {
+    margin: 20px 0;
+}
+
+#candidateSearch {
+    width: 100%;
+    max-width: 450px;
+    padding: 14px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #172338;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+#candidateSearch:focus {
+    border-color: #60a5fa;
+}
+
+/* DASHBOARD BUTTONS */
+
+button[onclick="loadProfessionalDashboard()"] {
+    background: #2563eb;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button[onclick="loadProfessionalDashboard()"]:hover {
+    background: #1d4ed8;
+}
+
+.excel-download-btn {
+    background: #16a34a;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.excel-download-btn:hover {
+    background: #15803d;
+}
+
+/* =========================================
+   ABOUT ME SECTION
+========================================= */
+
+.about-me-section {
+    display: block;
+    width: 100%;
+    min-height: 300px;
+    padding: 80px 20px;
+    background: #101827;
+    color: white;
+    scroll-margin-top: 110px;
+}
+
+.about-container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.about-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.about-heading span {
+    color: #60a5fa;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.about-heading h1 {
+    font-size: 42px;
+    margin: 12px 0;
+}
+
+.about-heading h1 span {
+    color: #60a5fa;
+}
+
+.about-heading p {
+    color: #aab8cc;
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.about-profile,
+.about-description {
+    background: #172338;
+    border: 1px solid #2b4161;
+    border-radius: 18px;
+    padding: 30px;
+}
+
+.about-profile {
+    text-align: center;
+}
+
+.about-avatar {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 20px;
+    border-radius: 25px;
+    background: linear-gradient(135deg, #2563eb, #9333ea);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 42px;
+    font-weight: 900;
+    box-shadow: 0 0 25px #2563eb55;
+}
+
+.about-profile h2 {
+    font-size: 21px;
+}
+
+.about-profile p,
+.about-description p {
+    color: #bdc9d9;
+    line-height: 1.8;
+}
+
+.about-social {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.about-social span,
+.about-skills span {
+    background: #233957;
+    color: #93c5fd;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.about-description h2 {
+    color: #60a5fa;
+    font-size: 28px;
+}
+
+.about-description h3 {
+    color: #60a5fa;
+    margin-top: 28px;
+}
+
+.about-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.about-thanks {
+    color: #60a5fa !important;
+    font-weight: bold;
+    margin-top: 25px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+
+    .main-header {
+        justify-content: center;
+        padding: 14px 5%;
+        gap: 12px;
+    }
+
+    .brand-logo {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .main-navigation {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hero {
+        padding: 70px 18px 40px;
+    }
+
+    .hero h1 {
+        letter-spacing: -1px;
+    }
+
+    .interview-section,
+    .ai-interviewer,
+    .ai-chat,
+    .hr-interview {
+        width: 94%;
+        padding: 25px 18px;
+        margin: 30px auto;
+    }
+
+    .camera-box {
+        height: 280px;
+    }
+
+    .question-box {
+        padding: 22px;
+    }
+
+    .ai-interviewer h2 {
+        font-size: 26px;
+    }
+
+    .about-content {
+        grid-template-columns: 1fr;
+    }
+
+    .about-heading h1 {
+        font-size: 32px;
+    }
+
+    .result-dashboard {
+        width: 94%;
+        margin: 30px auto;
+        padding: 25px 15px;
     }
 }
 
+@media (max-width: 480px) {
 
-// Stop Camera
-function stopCamera() {
-
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-        stopRecording();
+    .brand-info h2 {
+        font-size: 17px;
     }
 
-    if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
-
-        document.getElementById("video").srcObject = null;
-
-        document.getElementById("cameraStatus").innerText =
-            "Camera and Microphone stopped.";
-    }
-}
-
-
-// ==========================================
-// VIDEO AND AUDIO RECORDING
-// ==========================================
-
-function startRecording() {
-
-    if (!cameraStream) {
-        alert("Please start camera and microphone first!");
-        return;
+    .vs-logo {
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
     }
 
-    if (!window.MediaRecorder) {
-        alert("Recording is not supported in this browser.");
-        return;
+    .main-navigation {
+        gap: 8px;
     }
 
-    const audioTracks = cameraStream.getAudioTracks();
-
-    if (audioTracks.length === 0 || !audioTracks[0].enabled) {
-        alert("Microphone not available. Check microphone permission.");
-        return;
+    .main-navigation a {
+        font-size: 13px;
+        padding: 10px 14px;
     }
 
-    recordedChunks = [];
+    .hero h1 {
+        font-size: 35px;
+    }
 
-    try {
-        let options = {};
+    .hero p {
+        font-size: 15px;
+    }
 
-        const supportedTypes = [
-            "video/webm;codecs=vp9,opus",
-            "video/webm;codecs=vp8,opus",
-            "video/webm"
-        ];
+    .camera-box {
+        height: 230px;
+    }
 
-        for (const type of supportedTypes) {
-            if (MediaRecorder.isTypeSupported(type)) {
-                options.mimeType = type;
-                break;
-            }
-        }
+    .camera-buttons,
+    .recording-buttons {
+        flex-direction: column;
+    }
 
-        mediaRecorder = new MediaRecorder(cameraStream, options);
+    .camera-buttons button,
+    .recording-buttons button {
+        width: 100%;
+    }
 
-        mediaRecorder.ondataavailable = function(event) {
-            if (event.data && event.data.size > 0) {
-                recordedChunks.push(event.data);
-            }
-        };
+    button {
+        max-width: 100%;
+    }
 
-        mediaRecorder.onerror = function(event) {
-            document.getElementById("recordingStatus").innerText =
-                "Recording error: " + event.error.message;
-        };
+    .result-card {
+        width: 90%;
+    }
 
-        mediaRecorder.onstop = function() {
-
-            const mimeType = mediaRecorder.mimeType || "video/webm";
-
-            const videoBlob = new Blob(recordedChunks, {
-                type: mimeType
-            });
-
-            const videoURL = URL.createObjectURL(videoBlob);
-
-            const downloadLink = document.getElementById("downloadLink");
-
-            downloadLink.href = videoURL;
-            downloadLink.download = "interview-recording.webm";
-            downloadLink.style.display = "block";
-            downloadLink.innerText = "Download Interview Recording";
-
-            const preview = document.getElementById("recordedVideo");
-
-            preview.src = videoURL;
-            preview.controls = true;
-
-            document.getElementById("recordingStatus").innerText =
-                "Recording completed! Video and audio are ready.";
-        };
-
-        mediaRecorder.start(1000);
-
-        document.getElementById("recordingStatus").innerText =
-            "Recording video and voice...";
-
-    } catch (error) {
-        alert("Recording error: " + error.message);
-        console.error(error);
+    .about-profile,
+    .about-description {
+        padding: 22px;
     }
 }
+/* =================================
+   FINAL HEADER LAYOUT FIX
+================================= */
 
-
-// Stop Recording
-function stopRecording() {
-
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-
-        document.getElementById("recordingStatus").innerText =
-            "Preparing your recording...";
-    } else {
-        alert("No recording is running!");
-    }
+.main-header {
+    width: 100%;
+    min-height: 105px;
+    padding: 15px 5%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 20px;
+    background: #0c1628;
+    border-bottom: 1px solid #293b59;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
-
-// ==========================================
-// NORMAL INTERVIEW QUESTIONS
-// ==========================================
-
-const interviewQuestions = [
-    "Tell me about yourself.",
-    "Why do you want to become a software developer?",
-    "What is Python?",
-    "What is the difference between List and Tuple?",
-    "What are the advantages of Artificial Intelligence?",
-    "Explain your final year project.",
-    "What are your strengths and weaknesses?",
-    "Where do you see yourself in five years?"
-];
-
-let currentQuestionIndex = 0;
-let candidateAnswers = [];
-
-
-// Next Normal Interview Question
-function nextQuestion() {
-
-    const answerInput = document.getElementById("answer");
-    const answer = answerInput.value.trim();
-
-    if (answer === "") {
-        alert("Please enter your answer first!");
-        return;
-    }
-
-    candidateAnswers.push({
-        question: interviewQuestions[currentQuestionIndex],
-        answer: answer
-    });
-
-    currentQuestionIndex++;
-
-    if (currentQuestionIndex >= interviewQuestions.length) {
-
-        document.getElementById("questionText").innerText =
-            "Congratulations! Your interview is completed!";
-
-        document.getElementById("questionNumber").innerText =
-            "Interview Completed";
-
-        answerInput.style.display = "none";
-
-        document.getElementById("questionStatus").innerText =
-            "Saving your answers...";
-
-        const nextButton = document.getElementById("nextQuestion");
-
-        if (nextButton) {
-            nextButton.style.display = "none";
-        }
-
-        fetch("/save_answers", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                answers: candidateAnswers
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            document.getElementById("questionStatus").innerText =
-                data.message || "Answers saved successfully!";
-        })
-        .catch(error => {
-            document.getElementById("questionStatus").innerText =
-                "Error saving answers!";
-            console.error(error);
-        });
-
-        return;
-    }
-
-    document.getElementById("questionNumber").innerText =
-        "Question " + (currentQuestionIndex + 1);
-
-    document.getElementById("questionText").innerText =
-        interviewQuestions[currentQuestionIndex];
-
-    answerInput.value = "";
-
-    document.getElementById("questionStatus").innerText =
-        "Answer saved! Please answer the next question.";
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0;
+    flex-shrink: 0;
 }
 
-
-// ==========================================
-// AI CHATBOT
-// ==========================================
-
-async function askAI() {
-
-    const question = document.getElementById("aiQuestion").value.trim();
-    const answerBox = document.getElementById("aiAnswer");
-
-    if (!question) {
-        answerBox.innerText = "Please enter a question!";
-        return;
-    }
-
-    answerBox.innerText = "AI is thinking...";
-
-    try {
-        const response = await fetch("/ask_ai", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                question: question
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Something went wrong");
-        }
-
-        answerBox.innerText = data.answer;
-
-    } catch (error) {
-        answerBox.innerText = "Error: " + error.message;
-    }
+.vs-logo {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2563eb, #9333ea);
+    color: white;
+    border: 2px solid #60a5fa;
+    border-radius: 16px;
+    font-size: 25px;
+    font-weight: 900;
 }
 
-
-// ==========================================
-// NORMAL AI QUESTION GENERATION
-// ==========================================
-
-async function generateQuestion() {
-
-    const role = document.getElementById("role").value.trim();
-
-    const questionElement =
-        document.getElementById("generatedQuestion");
-
-    questionElement.innerText = "AI is generating your question...";
-
-    try {
-        const response = await fetch("/generate_question", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                role: role
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Question generation failed");
-        }
-
-        questionElement.innerText = data.question;
-
-    } catch (error) {
-        questionElement.innerText = "Error: " + error.message;
-    }
+.brand-info h2 {
+    color: white;
+    font-size: 21px;
+    margin: 0;
 }
 
-
-// ==========================================
-// HR INTERVIEW SETUP
-// ==========================================
-
-function startHRInterview() {
-
-    const name =
-        document.getElementById("candidateName").value.trim();
-
-    const role =
-        document.getElementById("hrRole").value.trim();
-
-    const experience =
-        document.getElementById("candidateExperience").value;
-
-    const description =
-        document.getElementById("jobDescription").value.trim();
-
-    const status = document.getElementById("hrStatus");
-
-    if (!name || !role || !description) {
-        status.innerText =
-            "Please enter candidate name, job position and job description!";
-        return;
-    }
-
-    hrInterviewDetails = {
-        candidateName: name,
-        role: role,
-        experience: experience,
-        description: description
-    };
-
-    // Reset HR Interview
-    hrQuestionHistory = [];
-    hrQuestionCount = 0;
-    hrAnswerCount = 0;
-    hrInterviewRecords = [];
-    latestEvaluation = "";
-
-    // Reset HR question display
-    document.getElementById("role").value = role;
-
-    document.getElementById("generatedQuestion").innerText =
-        "Preparing your interview...";
-
-    document.getElementById("interviewAnswer").value = "";
-
-    document.getElementById("evaluationResult").innerText = "";
-
-    updateInterviewProgress();
-
-    status.innerText = "HR Interview started! Preparing first question...";
-
-    document.querySelector(".ai-interviewer").scrollIntoView({
-        behavior: "smooth"
-    });
-
-    // Generate first question
-    generateHRQuestion();
+.brand-info p {
+    color: #60a5fa;
+    font-size: 12px;
+    margin-top: 4px;
 }
 
-
-// ==========================================
-// HR AI QUESTION GENERATION
-// ==========================================
-
-async function generateHRQuestion() {
-
-    const status = document.getElementById("hrStatus");
-
-    if (!hrInterviewDetails.candidateName) {
-        status.innerText = "Please start HR Interview first!";
-        return;
-    }
-
-    status.innerText = "AI is preparing a new interview question...";
-
-    try {
-
-        const response = await fetch("/hr_generate_question", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                candidateName: hrInterviewDetails.candidateName,
-                role: hrInterviewDetails.role,
-                experience: hrInterviewDetails.experience,
-                description: hrInterviewDetails.description,
-                previousQuestions: hrQuestionHistory
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Question generation failed");
-        }
-
-        const newQuestion = data.question.trim();
-
-        if (!newQuestion) {
-            throw new Error("AI returned an empty question");
-        }
-
-        document.getElementById("generatedQuestion").innerText =
-            newQuestion;
-
-        // Store question history
-        hrQuestionHistory.push(newQuestion);
-
-        hrQuestionCount++;
-
-        // Clear previous answer and evaluation
-        document.getElementById("interviewAnswer").value = "";
-        document.getElementById("evaluationResult").innerText = "";
-
-        updateInterviewProgress();
-
-        status.innerText =
-            "Question " + hrQuestionCount + " generated successfully!";
-
-    } catch (error) {
-
-        status.innerText = "Error: " + error.message;
-
-    }
+.main-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+    flex-shrink: 0;
 }
 
-
-// ==========================================
-// HR ANSWER EVALUATION
-// ==========================================
-
-async function evaluateAnswer() {
-
-    const answer = document.getElementById("interviewAnswer").value.trim();
-    const question = document.getElementById("generatedQuestion").innerText;
-    const resultElement = document.getElementById("evaluationResult");
-
-    if (!answer) {
-        resultElement.innerText = "Please write candidate's answer first!";
-        return;
-    }
-
-    if (!question || question.includes("Preparing")) {
-        resultElement.innerText = "Please generate an interview question first!";
-        return;
-    }
-
-    resultElement.innerText = "AI is evaluating candidate's answer...";
-
-    try {
-
-        let url = "/evaluate_answer";
-
-        let requestData = {
-            role: document.getElementById("role").value.trim(),
-            question: question,
-            answer: answer
-        };
-
-        if (hrInterviewDetails.candidateName) {
-
-            url = "/hr_evaluate_answer";
-
-            requestData = {
-                candidateName: hrInterviewDetails.candidateName,
-                role: hrInterviewDetails.role,
-                experience: hrInterviewDetails.experience,
-                description: hrInterviewDetails.description,
-                question: question,
-                answer: answer
-            };
-        }
-
-        const response = await fetch(url, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(requestData)
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Evaluation failed");
-        }
-
-        const evaluation = data.evaluation;
-
-        resultElement.innerText = evaluation;
-        latestEvaluation = evaluation;
-
-        // Save HR question, answer and evaluation
-        if (hrInterviewDetails.candidateName) {
-
-            const existingIndex = hrInterviewRecords.findIndex(
-                record => record.question === question
-            );
-
-            const record = {
-                candidateName: hrInterviewDetails.candidateName,
-                role: hrInterviewDetails.role,
-                question: question,
-                answer: answer,
-                evaluation: evaluation
-            };
-
-            if (existingIndex !== -1) {
-                hrInterviewRecords[existingIndex] = record;
-            } else {
-                hrInterviewRecords.push(record);
-            }
-
-            hrAnswerCount = hrInterviewRecords.length;
-            updateInterviewProgress();
-        }
-
-    } catch (error) {
-
-        resultElement.innerText = "Error: " + error.message;
-
-    }
+.main-navigation a {
+    display: inline-block;
+    padding: 12px 20px;
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 9px;
+    transition: 0.3s;
 }
 
-
-// ==========================================
-// INTERVIEW PROGRESS DASHBOARD
-// ==========================================
-
-function updateInterviewProgress() {
-
-    const totalQuestions = hrQuestionCount;
-    const totalAnswers = hrAnswerCount;
-
-    const progress = totalQuestions > 0
-        ? Math.min((totalAnswers / totalQuestions) * 100, 100)
-        : 0;
-
-    const questionCounter =
-        document.getElementById("questionCounter");
-
-    const answerCounter =
-        document.getElementById("answerCounter");
-
-    const progressBar =
-        document.getElementById("interviewProgress");
-
-    const progressText =
-        document.getElementById("progressText");
-
-    if (questionCounter) {
-        questionCounter.innerText =
-            "Questions Asked: " + totalQuestions;
-    }
-
-    if (answerCounter) {
-        answerCounter.innerText =
-            "Answers Submitted: " + totalAnswers;
-    }
-
-    if (progressBar) {
-        progressBar.value = progress;
-    }
-
-    if (progressText) {
-        progressText.innerText =
-            Math.round(progress) + "% Completed";
-    }
-}
-document.addEventListener("DOMContentLoaded", loadProfessionalDashboard);
-
-// ==========================================
-// NORMAL INTERVIEW RESULT DASHBOARD
-// ==========================================
-
-function showInterviewResult() {
-
-    const totalQuestions = interviewQuestions.length;
-    const attempted = candidateAnswers.length;
-
-    document.getElementById("totalQuestions").innerText =
-        totalQuestions;
-
-    document.getElementById("attemptedQuestions").innerText =
-        attempted;
-
-    const status =
-        document.getElementById("interviewResultStatus");
-
-    if (attempted === totalQuestions) {
-        status.innerText = "Completed";
-    } else if (attempted > 0) {
-        status.innerText = "In Progress";
-    } else {
-        status.innerText = "Not Started";
-    }
+.main-navigation a:hover {
+    background: #263d65;
 }
 
-
-// ==========================================
-// DOWNLOAD INTERVIEW REPORT
-// ==========================================
-
-function downloadInterviewReport() {
-
-    const isHRInterview =
-        Boolean(hrInterviewDetails.candidateName);
-
-    if (isHRInterview && hrQuestionHistory.length === 0) {
-        alert("No HR interview questions available yet!");
-        return;
-    }
-
-    if (!isHRInterview && candidateAnswers.length === 0) {
-        alert("No interview answers available yet!");
-        return;
-    }
-
-    const role = isHRInterview
-        ? hrInterviewDetails.role
-        : document.getElementById("role").value.trim();
-
-    let report = "AI VIDEO INTERVIEWER REPORT\n";
-    report += "================================\n\n";
-
-    report += "Job Role: " + role + "\n";
-
-    if (isHRInterview) {
-        report += "Candidate Name: " +
-            hrInterviewDetails.candidateName + "\n";
-
-        report += "Experience: " +
-            hrInterviewDetails.experience + "\n";
-
-        report += "Total Questions: " +
-            hrQuestionCount + "\n";
-
-        report += "Answers Evaluated: " +
-            hrAnswerCount + "\n\n";
-
-        report += "JOB DESCRIPTION:\n";
-        report += hrInterviewDetails.description + "\n\n";
-
-        report += "HR INTERVIEW QUESTIONS:\n";
-        report += "--------------------------------\n\n";
-
-        hrQuestionHistory.forEach((question, index) => {
-            report += "Question " + (index + 1) + ":\n";
-            report += question + "\n\n";
-        });
-
-    } else {
-
-        report += "Total Questions: " +
-            interviewQuestions.length + "\n";
-
-        report += "Attempted Questions: " +
-            candidateAnswers.length + "\n\n";
-
-        report += "INTERVIEW QUESTIONS AND ANSWERS\n";
-        report += "--------------------------------\n\n";
-
-        candidateAnswers.forEach((item, index) => {
-            report += "Question " + (index + 1) + ":\n";
-            report += item.question + "\n\n";
-
-            report += "Candidate Answer:\n";
-            report += item.answer + "\n\n";
-
-            report += "--------------------------------\n\n";
-        });
-    }
-
-    report += "AI EVALUATION FEEDBACK\n";
-    report += "--------------------------------\n\n";
-
-    report += latestEvaluation ||
-        "No AI evaluation available yet.";
-
-    const blob = new Blob([report], {
-        type: "text/plain;charset=utf-8"
-    });
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "AI_Interview_Report.txt";
-
-    link.click();
-
-    URL.revokeObjectURL(url);
+.main-navigation .about-nav-btn {
+    background: #2563eb;
 }
 
-// ==========================================
-// SAVE COMPLETE HR INTERVIEW
-// ==========================================
-
-async function saveHRInterview() {
-
-    if (!hrInterviewDetails.candidateName) {
-        alert("Please start an HR interview first!");
-        return;
-    }
-
-    if (!hrInterviewRecords || hrInterviewRecords.length === 0) {
-        alert("Please evaluate at least one answer first!");
-        return;
-    }
-
-    try {
-
-        const response = await fetch("/save_hr_interview", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                candidateName: hrInterviewDetails.candidateName,
-                role: hrInterviewDetails.role,
-                records: hrInterviewRecords
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Could not save interview");
-        }
-
-        alert("Interview records saved successfully!");
-
-    } catch (error) {
-
-        alert("Error saving interview: " + error.message);
-
-    }
+.main-navigation .about-nav-btn:hover {
+    background: #1d4ed8;
 }
 
-async function downloadHRPDF() {
-    if (!hrInterviewDetails.candidateName) {
-        alert("Please start an HR interview first!");
-        return;
-    }
+/* CENTER HERO SECTION */
 
-    if (!hrInterviewRecords || hrInterviewRecords.length === 0) {
-        alert("Please evaluate at least one answer first!");
-        return;
-    }
-
-    try {
-        const response = await fetch("/download_hr_report", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                candidateName: hrInterviewDetails.candidateName,
-                role: hrInterviewDetails.role,
-                records: hrInterviewRecords
-            })
-        });
-
-        if (!response.ok) {
-            const data = await response.json();
-            throw new Error(data.error || "PDF generation failed");
-        }
-
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "AI_Interview_Report.pdf";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        URL.revokeObjectURL(url);
-
-    } catch (error) {
-        alert("PDF Error: " + error.message);
-    }
+.hero {
+    width: 100%;
+    text-align: center;
+    padding: 100px 20px 65px;
 }
 
-async function loadProfessionalDashboard() {
-    try {
-        const response = await fetch("/dashboard_data");
+.hero h1 {
+    text-align: center;
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 850;
+}
 
-        if (!response.ok) {
-            throw new Error("Dashboard data could not load");
-        }
+.hero p {
+    text-align: center;
+    margin: 22px auto 0;
+}
 
-        const data = await response.json();
+/* MOBILE RESPONSIVE */
 
-        const totalInterviews = document.getElementById("totalInterviews");
-        const totalCandidates = document.getElementById("totalCandidates");
-        const totalQuestions = document.getElementById("dashboardTotalQuestions");
-        const averageScore = document.getElementById("averageScore");
+@media (max-width: 768px) {
+    .main-header {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
 
-        const selectedCount = document.getElementById("selectedCount");
-        const rejectedCount = document.getElementById("rejectedCount");
-        const pendingCount = document.getElementById("pendingCount");
+    .brand-logo {
+        justify-content: center;
+        width: 100%;
+    }
 
-        const history = document.getElementById("interviewHistory");
-
-        if (totalInterviews) totalInterviews.textContent = data.totalInterviews || 0;
-        if (totalCandidates) totalCandidates.textContent = data.totalCandidates || 0;
-        if (totalQuestions) totalQuestions.textContent = data.totalQuestions || 0;
-        if (averageScore) averageScore.textContent = (data.averageScore || 0) + "/10";
-
-        const selected = Number(data.selectedCount) || 0;
-        const rejected = Number(data.rejectedCount) || 0;
-        const pending = Number(data.pendingCount) || 0;
-
-        if (selectedCount) selectedCount.textContent = selected;
-        if (rejectedCount) rejectedCount.textContent = rejected;
-        if (pendingCount) pendingCount.textContent = pending;
-
-        // PIE CHART
-        const chartCanvas = document.getElementById("candidatePieChart");
-
-        if (chartCanvas && typeof Chart !== "undefined") {
-
-            if (candidatePieChart) {
-                candidatePieChart.destroy();
-            }
-
-            candidatePieChart = new Chart(chartCanvas, {
-                type: "pie",
-
-                data: {
-                    labels: ["Selected", "Rejected", "Pending"],
-
-                    datasets: [{
-                        data: [selected, rejected, pending],
-
-                        backgroundColor: [
-                            "#22c55e",
-                            "#ef4444",
-                            "#f59e0b"
-                        ],
-
-                        borderColor: "#172338",
-                        borderWidth: 3
-                    }]
-                },
-
-                options: {
-                    responsive: true,
-
-                    plugins: {
-                        legend: {
-                            position: "bottom",
-
-                            labels: {
-                                color: "#ffffff",
-                                padding: 18
-                            }
-                        }
-                    }
-                }
-            });
-
-        } else if (chartCanvas) {
-            console.error("Chart.js library is not loaded!");
-        }
-
-        // INTERVIEW HISTORY
-        if (history) {
-
-            history.innerHTML = "";
-
-            const items = Array.isArray(data.history)
-                ? data.history.slice().reverse()
-                : [];
-
-            if (items.length === 0) {
-
-                history.textContent = "No interview history available.";
-
-            } else {
-
-                items.forEach(item => {
-
-                    const div = document.createElement("div");
-                    div.className = "history-item";
-
-                    const details = document.createElement("p");
-
-                    details.textContent =
-                        (item.candidateName || "Unknown Candidate") +
-                        " | " +
-                        (item.role || "No role") +
-                        " | " +
-                        (item.questionCount || 0) +
-                        " Questions";
-
-                    const statusLabel = document.createElement("label");
-                    statusLabel.textContent = "Candidate Status: ";
-
-                    const statusSelect = document.createElement("select");
-
-                    ["Pending", "Selected", "Rejected"].forEach(status => {
-
-                        const option = document.createElement("option");
-
-                        option.value = status;
-                        option.textContent = status;
-
-                        statusSelect.appendChild(option);
-                    });
-
-                    statusSelect.value = item.status || "Pending";
-
-                    statusSelect.addEventListener("change", async function () {
-
-                        const newStatus = statusSelect.value;
-
-                        try {
-
-                            const statusResponse = await fetch(
-                                "/update_interview_status",
-                                {
-                                    method: "POST",
-
-                                    headers: {
-                                        "Content-Type": "application/json"
-                                    },
-
-                                    body: JSON.stringify({
-                                        index: item.index,
-                                        status: newStatus
-                                    })
-                                }
-                            );
-
-                            const result = await statusResponse.json();
-
-                            if (!statusResponse.ok) {
-                                throw new Error(
-                                    result.error || "Status update failed"
-                                );
-                            }
-
-                            alert("Candidate status updated successfully!");
-
-                            await loadProfessionalDashboard();
-
-                        } catch (error) {
-
-                            alert("Error: " + error.message);
-
-                            statusSelect.value = item.status || "Pending";
-                        }
-                    });
-
-                    div.appendChild(details);
-                    div.appendChild(statusLabel);
-                    div.appendChild(statusSelect);
-
-                    history.appendChild(div);
-
-                });
-            }
-        }
-
-    } catch (error) {
-
-        console.error("Dashboard Error:", error);
-
-        alert("Dashboard could not load: " + error.message);
+    .main-navigation {
+        justify-content: center;
+        width: 100%;
     }
 }
+/* ABOUT ME BUTTON VISIBILITY FIX */
 
-
-// CANDIDATE SEARCH
-function searchCandidate() {
-
-    const searchInput = document
-        .getElementById("candidateSearch")
-        .value.toLowerCase();
-
-    const candidates = document.querySelectorAll(".history-item");
-
-    candidates.forEach(candidate => {
-
-        const candidateName = candidate.textContent.toLowerCase();
-
-        candidate.style.display =
-            candidateName.includes(searchInput) ? "block" : "none";
-
-    });
+.main-header .main-navigation {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+    min-width: max-content;
 }
 
-async function downloadExcelReport() {
-    try {
-        const response = await fetch("/download_excel_report");
-
-        if (!response.ok) {
-            const result = await response.json();
-            throw new Error(result.error || "Excel download failed");
-        }
-
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "AI_Interview_Report.xlsx";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        URL.revokeObjectURL(url);
-
-    } catch (error) {
-        alert("Excel Error: " + error.message);
-    }
+.main-header .main-navigation a {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #ffffff !important;
+    text-decoration: none !important;
 }
+
+.main-header .main-navigation .about-nav-btn {
+    background: #2563eb !important;
+    color: white !important;
+    padding: 12px 20px !important;
+    border-radius: 9px;
+    font-weight: bold;
+}
+
+.main-header .main-navigation .about-nav-btn:hover {
+    background: #1d4ed8 !important;
+}
+
+/* CENTER LOGO AT TOP */
+
+.main-header {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    min-height: 150px;
+    padding: 18px 20px !important;
+    gap: 12px;
+}
+
+.main-header .brand-logo {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: left;
+    width: 100%;
+}
+
+.main-header .main-navigation {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100%;
+    gap: 15px;
+}
+
+.main-header .brand-info h2 {
+    text-align: left;
+}
+
+.main-header .brand-info p {
+    text-align: left;
+}
+
+.main-header .main-navigation a {
+    display: inline-block !important;
+}
+/* FORCE BRAND LOGO CENTER */
+
+body .main-header {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    justify-items: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-height: 170px !important;
+    padding: 20px !important;
+    gap: 15px !important;
+    position: relative !important;
+}
+
+body .main-header .brand-logo {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+
+body .main-header .main-navigation {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+
+body .main-header .brand-info {
+    text-align: left !important;
+}
+   
+
+
+
+   
