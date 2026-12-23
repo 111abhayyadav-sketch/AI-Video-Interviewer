@@ -33,8 +33,58 @@ pip install -r requirements.txt
 ```bash
 python app.py
 ```
+5. # AI Video Interviewer 🎥
 
-5. Open `http://127.0.0.1:5000/` in your browser.
+An AI-powered web application that helps candidates practice interviews and allows interviewers to conduct and evaluate interviews.
+
+## 🚀 Live Demo
+https://ai-video-interviewer-mu4k.onrender.com
+
+## ✨ Features
+- AI-generated interview questions
+- AI answer evaluation
+- HR interview mode
+- Camera and microphone support
+- Video and audio recording
+- Interview dashboard
+- Interview history
+- PDF and Excel reports
+- Mobile-friendly interface
+
+## 🛠️ Technologies Used
+- Python
+- Flask
+- HTML
+- CSS
+- JavaScript
+- Groq AI API
+- GitHub
+- Render
+
+## 💻 Installation
+
+1. Clone the repository:
+   `git clone https://github.com/111abhayyadav-sketch/AI-Video-Interviewer.git`
+
+2. Open the project folder:
+   `cd AI-Video-Interviewer`
+
+3. Install dependencies:
+   `pip install -r requirements.txt`
+
+4. Set your `GROQ_API_KEY` environment variable.
+
+5. Run the application:
+   `python app.py`
+
+6. Open:
+   `http://127.0.0.1:5000`
+
+## 👨‍💻 Developer
+AI Video Interviewer Project
+
+## 📄 License
+For educational and learning purposes.
 
 ## Developer
 VIKASH SHARMA
