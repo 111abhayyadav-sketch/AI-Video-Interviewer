@@ -85,6 +85,19 @@ AI Video Interviewer Project
 
 ## 📄 License
 For educational and learning purposes.
+## 📸 Project Screenshots
+
+### Homepage
+![Homepage](screenshots/homepage.png)
+
+### AI Interview
+![AI Interview](screenshots/ai-interview.png)
+
+### HR Interview
+![HR Interview](screenshots/hr-interview.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
 
 ## Developer
 VIKASH SHARMA
